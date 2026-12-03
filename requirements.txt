@@ -1,0 +1,39 @@
+# Solana Momentum Trading Bot
+# Python 3.12+ required
+
+# Core dependencies
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+aiosqlite>=0.19.0
+
+# HTTP clients
+httpx>=0.25.0
+aiohttp>=3.9.0
+
+# FastAPI (Dashboard)
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+
+# Telegram bot
+ python-telegram-bot>=20.7
+
+# Data processing (mocked - no real integrations for safety)
+# Using standard library math, statistics for calculations
+
+# Optional: For development and testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pytest-cov>=4.1.0
+
+# Production server (if needed for live trading)
+gunicorn>=21.0.0
+
+# Optional: Real Solana integration (requires secure wallet management)
+# solana>=0.35.0
+# solders>=0.6.0
+# py-jwt>=2.8.0
+
+# Note: This bot uses MOCK APIs by default for paper trading only
+# Live trading requires additional secure configuration and wallet integration

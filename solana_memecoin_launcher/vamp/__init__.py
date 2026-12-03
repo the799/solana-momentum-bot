@@ -1,0 +1,1 @@
+"""Vamp: copy an already-launched Pump.fun token and re-launch it."""

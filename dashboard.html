@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solana Momentum Bot Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg-secondary: #12121a;
+            --fg: #e8e8f0;
+            --muted: #6b6b80;
+            --accent: #00d4aa;
+            --accent-dim: rgba(0, 212, 170, 0.15);
+            --warning: #f8b250;
+            --danger: #ff5f57;
+            --card: #1a1a24;
+            --border: #2a2a3a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .bg-pattern {
+            background-image:
+                radial-gradient(circle at 20% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 212, 170, 0.05) 0%, transparent 50%);
+        }
+
+        .bg-grid {
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.15;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .panel-hover:hover {
+            border-color: rgba(0, 212, 170, 0.3);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            background: #00f5c4;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--fg);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff7a72;
+        }
+
+        .btn-soft-primary {
+            background: var(--accent-dim);
+            color: var(--accent);
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-paper {
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        .badge-live {
+            background: var(--danger);
+            color: white;
+        }
+
+        .stat-card {
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .chart-area {
+            background: var(--card);
+            border-radius: 8px;
+            min-height: 120px;
+        }
+
+        .trade-row {
+            transition: background 0.15s ease;
+        }
+
+        .trade-row:hover {
+            background: rgba(0, 212, 170, 0.03);
+        }
+
+        .price-up {
+            color: var(--accent);
+        }
+
+        .price-down {
+            color: var(--danger);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0a0a0f;
+                --bg-secondary: #12121a;
+                --fg: #e8e8f0;
+                --muted: #6b6b80;
+                --accent: #00d4aa;
+                --card: #1a1a24;
+                --border: #2a2a3a;
+            }
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen p-4">
+
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Header -->
+        <header class="mb-6 fade-in">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[--accent] to-emerald-600 flex items-center justify-center">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M2 12h20M4.93 4.93l2.83 2.83a1 1 0 0 1 1.42 0l2.12-2.12a1 1 0 0 1 1.42 1.42L19.41 7.83a1 1 0 0 1 0 1.42l-2.12 2.12a1 1 0 0 1-1.42 0l-2.83-2.83a1 1 0 0 1-1.42-1.42L5.06 4.93a1 1 0 0 1 0-1.42z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold">Solana Momentum Bot</h1>
+                        <p class="text-[--muted] text-sm">Paper Trading Dashboard</p>
+                    </div>
+                </div>
+                <span class="badge badge-paper">PAPER TRADING</span>
+            </div>
+        </header>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 fade-in" style="animation-delay: 0.1s;">
+            <div class="stat-card panel">
+                <div class="p-4">
+                    <div class="text-[--muted] text-xs uppercase tracking-wider mb-1">USD Balance</div>
+                    <div class="text-3xl font-bold" id="usdBalance">--</div>
+                    <div class="text-[--muted] text-sm" id="usdBalanceChange">--</div>
+                </div>
+            </div>
+
+            <div class="stat-card panel">
+                <div class="p-4">
+                    <div class="text-[--muted] text-xs uppercase tracking-wider mb-1">SOL Balance</div>
+                    <div class="text-3xl font-bold" id="solBalance">--</div>
+                    <div class="text-[--muted] text-sm" id="solBalanceChange">--</div>
+                </div>
+            </div>
+
+            <div class="stat-card panel">
+                <div class="p-4">
+                    <div class="text-[--muted] text-xs uppercase tracking-wider mb-1">Open Positions</div>
+                    <div class="text-3xl font-bold" id="openPositions">0</div>
+                    <div class="text-[--muted] text-sm" id="openPositionsChange">--</div>
+                </div>
+            </div>
+
+            <div class="stat-card panel">
+                <div class="p-4">
+                    <div class="text-[--muted] text-xs uppercase tracking-wider mb-1">Total Trades</div>
+                    <div class="text-3xl font-bold" id="totalTrades">0</div>
+                    <div class="text-[--muted] text-sm" id="totalTradesChange">--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Columns -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Positions Panel -->
+            <div class="panel fade-in" style="animation-delay: 0.2s;">
+                <div class="p-4 border-b">
+                    <h2 class="font-semibold">Open Positions</h2>
+                    <div class="flex items-center justify-between text-[--muted] text-sm">
+                        <span>Total</span>
+                        <span id="positionsCount">0</span>
+                    </div>
+                </div>
+                <div class="p-4" id="positionsList">
+                    <div class="text-[--muted] text-center py-8">No open positions</div>
+                </div>
+            </div>
+
+            <!-- Balance Panel -->
+            <div class="panel fade-in" style="animation-delay: 0.3s;">
+                <div class="p-4 border-b">
+                    <h2 class="font-semibold">Account Balance</h2>
+                </div>
+                <div class="p-4" id="balanceDetails">
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <div class="text-[--muted] uppercase tracking-wider mb-1">USDC</div>
+                            <div class="text-xl font-bold" id="balanceUsdc">--</div>
+                        </div>
+                        <div>
+                            <div class="text-[--muted] uppercase tracking-wider mb-1">SOL</div>
+                            <div class="text-xl font-bold" id="balanceSol">--</div>
+                        </div>
+                        <div>
+                            <div class="text-[--muted] uppercase tracking-wider mb-1">Cash (USD)</div>
+                            <div class="text-xl font-bold" id="balanceCash">--</div>
+                        </div>
+                        <div>
+                            <div class="text-[--muted] uppercase tracking-wider mb-1">Total Value</div>
+                            <div class="text-xl font-bold" id="balanceTotal">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Trade History Panel -->
+        <div class="panel fade-in" style="animation-delay: 0.4s;">
+            <div class="p-4 border-b">
+                <h2 class="font-semibold">Recent Trades</h2>
+                <div class="flex items-center justify-between text-[--muted] text-sm">
+                    <span>Last 20</span>
+                    <button class="btn btn-soft-primary text-sm" onclick="refreshTrades()">Refresh</button>
+                </div>
+            </div>
+            <div class="p-4" id="tradesList">
+                <div class="text-[--muted] text-center py-8">No trades yet</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // API base URL - adjust if running on different port
+        const API_BASE = '/api';
+
+        // WebSocket connection
+        let ws = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchStatus();
+            fetchTrades();
+            connectWebSocket();
+            setInterval(fetchStatus, 3000);
+            setInterval(fetchTrades, 5000);
+        });
+
+        function connectWebSocket() {
+            try {
+                const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${wsProtocol}//${window.location.host}/ws`;
+                ws = new WebSocket(wsUrl);
+
+                ws.onopen = () => {
+                    console.log('WebSocket connected');
+                };
+
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'update') {
+                        updateBalanceUI(data.balance);
+                        updatePositionsCount(data.positions);
+                    }
+                };
+
+                ws.onclose = () => {
+                    setTimeout(connectWebSocket, 3000);
+                };
+            } catch (e) {
+                console.error('WebSocket error:', e);
+            }
+        }
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const data = await response.json();
+
+                updateBalanceUI(data.balance);
+                updatePositions(data.positions);
+                updateStats(data.stats);
+            } catch (e) {
+                console.error('Fetch error:', e);
+            }
+        }
+
+        async function fetchTrades() {
+            try {
+                const response = await fetch(`${API_BASE}/trades`);
+                const data = await response.json();
+
+                renderTrades(data.recent_trades || []);
+            } catch (e) {
+                console.error('Fetch trades error:', e);
+            }
+        }
+
+        function updateBalanceUI(balance) {
+            const totalValue = (balance.usdc || 0) + (balance.cash || 0) + ((balance.sol || 0) * 100);
+
+            document.getElementById('usdBalance').textContent = `$${(balance.usdc || 0).toFixed(2)}`;
+            document.getElementById('solBalance').textContent = `${(balance.sol || 0).toFixed(4)}`;
+            document.getElementById('balanceUsdc').textContent = `$${(balance.usdc || 0).toFixed(2)}`;
+            document.getElementById('balanceSol').textContent = `${(balance.sol || 0).toFixed(4)}`;
+            document.getElementById('balanceCash').textContent = `$${(balance.cash || 0).toFixed(2)}`;
+            document.getElementById('balanceTotal').textContent = `$${totalValue.toFixed(2)}`;
+
+            // Calculate change percentages (simulated - would need previous state for real change)
+            document.getElementById('usdBalanceChange').textContent = '+0.00%';
+            document.getElementById('solBalanceChange').textContent = '+0.00%';
+        }
+
+        function updatePositions(positions) {
+            const listEl = document.getElementById('positionsList');
+
+            if (!positions || positions.length === 0) {
+                listEl.innerHTML = '<div class="text-[--muted] text-center py-8">No open positions</div>';
+                return;
+            }
+
+            let html = '';
+            positions.forEach((pos, idx) => {
+                const token = pos.token;
+                const pnlPct = ((token.price || pos.entry_price) / pos.entry_price - 1) * 100;
+                const pnlValue = (pos.quantity || 0) * (token.price || pos.entry_price) - (pos.quantity || 0) * pos.entry_price;
+
+                html += `
+                    <div class="trade-row p-3 border-b last:mb-0 last:pb-0" style="border-color: var(--border);">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded bg-[var(--card)] flex items-center justify-center min-w-8">
+                                <span class="text-[--muted] text-sm">${token.symbol}</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium">${token.symbol}</div>
+                                <div class="text-xs text-[--muted]">${token.name || 'Unknown'}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-semibold" style="color: ${pnlPct >= 0 ? 'var(--accent)' : 'var(--danger)'}">
+                                    $${(token.price || pos.entry_price).toFixed(6)}
+                                </div>
+                                <div class="text-xs ${pnlPct >= 0 ? 'price-up' : 'price-down'}">
+                                    ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right mt-2">
+                            <div class="text-xs text-[--muted]">Qty: ${(pos.quantity || 0).toFixed(6)}</div>
+                            <div class="text-xs ${pnlValue >= 0 ? 'price-up' : 'price-up'} margin-top:1px">
+                                ${pnlValue >= 0 ? '+' : ''}$${pnlValue.toFixed(4)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            listEl.innerHTML = html;
+        }
+
+        function updatePositionsCount(count) {
+            document.getElementById('positionsCount').textContent = count || 0;
+        }
+
+        function renderTrades(trades) {
+            const listEl = document.getElementById('tradesList');
+
+            if (!trades || trades.length === 0) {
+                listEl.innerHTML = '<div class="text-[--muted] text-center py-8">No trades yet</div>';
+                return;
+            }
+
+            let html = '';
+            // Show last 20 trades
+            const displayed = trades.slice(0, 20);
+
+            displayed.forEach(trade => {
+                const sideClass = trade.trade_type === 'BUY' ? 'price-up' : 'price-down';
+                const sideLabel = trade.trade_type === 'BUY' ? 'BUY' : 'SELL';
+
+                html += `
+                    <div class="trade-row p-3 border-b last:mb-0 last:pb-0" style="border-color: var(--border);">
+                        <div class="flex items-center gap-3">
+                            <span class="text-[--muted] text-xs">${sideLabel}</span>
+                            <div class="w-8 h-8 rounded bg-[var(--card)] flex items-center justify-center min-w-8">
+                                <span class="text-[--muted] text-sm">${trade.token.symbol}</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium text-sm">${trade.token.symbol}</div>
+                                <div class="text-xs text-[--muted]">${new Date(trade.timestamp).toLocaleTimeString()}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-medium" style="color: ${sideClass}">
+                                    $${trade.price.toFixed(6)}
+                                </div>
+                                <div class="text-xs ${sideClass}">
+                                    ${sideClass === 'price-up' ? '+' : ''}${(trade.quantity * trade.price).toFixed(4)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            listEl.innerHTML = html;
+        }
+
+        function refreshTrades() {
+            fetchTrades();
+        }
+    </script>
+</body>
+</html>
